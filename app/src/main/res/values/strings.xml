@@ -11,6 +11,7 @@
     <string name="empty_quote_message">No quote available</string>
     <string name="empty_note_detail_message">Note not found</string>
     <string name="untitled_note">Untitled</string>
+    <string name="note_export_default_name">Untitled note</string>
     <string name="quote_text_format">“%1$s”</string>
     <string name="quote_author_format">— %1$s</string>
     <string name="note_title_placeholder">Title</string>
