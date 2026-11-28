@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
+import com.example.notes.R
+import com.example.notes.data.local.NoteExportRepositoryImpl
 import com.example.notes.data.local.NoteRepositoryImpl
 import com.example.notes.data.local.ThemeRepositoryImpl
 import com.example.notes.data.local.db.AppDatabase
@@ -12,6 +14,8 @@ import com.example.notes.data.local.mapper.NoteMapper
 import com.example.notes.data.remote.QuoteRepositoryImpl
 import com.example.notes.data.remote.api.QuoteApi
 import com.example.notes.data.remote.mapper.QuoteMapper
+import com.example.notes.domain.formatter.NoteExportFormatter
+import com.example.notes.domain.repository.NoteExportRepository
 import com.example.notes.domain.repository.NoteRepository
 import com.example.notes.domain.repository.QuoteRepository
 import com.example.notes.domain.repository.ThemeRepository
@@ -88,6 +92,12 @@ val appModule = module {
     }
 
     factory {
+        NoteExportFormatter(
+            fallbackName = androidContext().getString(R.string.note_export_default_name),
+        )
+    }
+
+    factory {
         QuoteMapper()
     }
 
@@ -95,6 +105,12 @@ val appModule = module {
         NoteRepositoryImpl(
             dao = get(),
             mapper = get(),
+        )
+    }
+
+    single<NoteExportRepository> {
+        NoteExportRepositoryImpl(
+            contentResolver = androidContext().contentResolver,
         )
     }
 
