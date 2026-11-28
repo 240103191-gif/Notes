@@ -4,9 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.example.notes.domain.formatter.NoteExportFormatter
 import com.example.notes.domain.model.LoadState
 import com.example.notes.domain.model.Result
 import com.example.notes.domain.model.toItemLoadState
+import com.example.notes.domain.repository.NoteExportRepository
 import com.example.notes.domain.repository.NoteRepository
 import com.example.notes.presentation.components.withMinLoadingDelay
 import com.example.notes.presentation.navigation.AppNavigator
@@ -20,6 +22,8 @@ import kotlinx.coroutines.launch
 class NoteDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val noteRepository: NoteRepository,
+    private val exportFormatter: NoteExportFormatter,
+    private val exportRepository: NoteExportRepository,
     private val navigator: AppNavigator,
 ) : ViewModel() {
 
