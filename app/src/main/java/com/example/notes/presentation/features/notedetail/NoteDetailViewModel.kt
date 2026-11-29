@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.notes.domain.formatter.NoteExportFormatter
 import com.example.notes.domain.model.LoadState
+import com.example.notes.domain.model.NoteExportState
 import com.example.notes.domain.model.Result
 import com.example.notes.domain.model.toItemLoadState
 import com.example.notes.domain.repository.NoteExportRepository
@@ -32,6 +33,8 @@ class NoteDetailViewModel(
     private val _state = MutableStateFlow(NoteDetailState())
     val state: StateFlow<NoteDetailState> = _state.asStateFlow()
 
+    private var nextExportRequestId = 0L
+
     init {
         loadNote()
     }
@@ -54,6 +57,38 @@ class NoteDetailViewModel(
 
     fun onRetryClick() {
         loadNote()
+    }
+
+    fun onExportClick() {
+        val currentState = _state.value
+        if (!currentState.canExport) return
+
+        nextExportRequestId += 1
+        val document = exportFormatter.format(currentState.title, currentState.content)
+        _state.update {
+            it.copy(
+                exportState = NoteExportState.ChooseDestination(
+                    requestId = nextExportRequestId,
+                    document = document,
+                ),
+            )
+        }
+    }
+
+    fun onExportPickerLaunched(requestId: Long) {
+        _state.update { currentState ->
+            val request = currentState.exportState as? NoteExportState.ChooseDestination
+            if (request?.requestId != requestId) currentState
+            else currentState.copy(exportState = NoteExportState.AwaitingDestination(request.document))
+        }
+    }
+
+    fun onExportPickerFailed(requestId: Long) {
+        _state.update { currentState ->
+            val request = currentState.exportState as? NoteExportState.ChooseDestination
+            if (request?.requestId != requestId) currentState
+            else currentState.copy(exportState = NoteExportState.Error)
+        }
     }
 
     fun onSaveClick() {
