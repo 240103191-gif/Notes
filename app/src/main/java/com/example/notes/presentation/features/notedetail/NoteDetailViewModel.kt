@@ -120,6 +120,15 @@ class NoteDetailViewModel(
         }
     }
 
+    fun onDismissExportResult() {
+        _state.update { currentState ->
+            if (currentState.exportState is NoteExportState.Success ||
+                currentState.exportState is NoteExportState.Error
+            ) currentState.copy(exportState = NoteExportState.Idle)
+            else currentState
+        }
+    }
+
     fun onSaveClick() {
         val currentState = _state.value
         val originalNote = (currentState.noteState as? LoadState.Success)?.data ?: return
