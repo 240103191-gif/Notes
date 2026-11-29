@@ -91,6 +91,35 @@ class NoteDetailViewModel(
         }
     }
 
+    fun onExportDestinationSelected(destination: String?) {
+        val request = _state.value.exportState as? NoteExportState.AwaitingDestination ?: return
+
+        if (destination == null) {
+            _state.update { it.copy(exportState = NoteExportState.Idle) }
+            return
+        }
+
+        if (destination.isBlank()) {
+            _state.update { it.copy(exportState = NoteExportState.Error) }
+            return
+        }
+
+        _state.update { it.copy(exportState = NoteExportState.Writing) }
+
+        viewModelScope.launch {
+            val result = exportRepository.export(destination, request.document)
+            _state.update { currentState ->
+                if (currentState.exportState !is NoteExportState.Writing) currentState
+                else currentState.copy(
+                    exportState = when (result) {
+                        is Result.Success -> NoteExportState.Success
+                        is Result.Error -> NoteExportState.Error
+                    },
+                )
+            }
+        }
+    }
+
     fun onSaveClick() {
         val currentState = _state.value
         val originalNote = (currentState.noteState as? LoadState.Success)?.data ?: return
