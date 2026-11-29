@@ -150,6 +150,8 @@ val appModule = module {
         NoteDetailViewModel(
             savedStateHandle = get(),
             noteRepository = get(),
+            exportFormatter = get(),
+            exportRepository = get(),
             navigator = get(),
         )
     }
