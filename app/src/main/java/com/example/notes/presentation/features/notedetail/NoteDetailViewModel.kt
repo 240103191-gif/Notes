@@ -20,8 +20,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+private const val EXPORT_PENDING_KEY = "note_export_pending"
+
 class NoteDetailViewModel(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val noteRepository: NoteRepository,
     private val exportFormatter: NoteExportFormatter,
     private val exportRepository: NoteExportRepository,
@@ -30,12 +32,19 @@ class NoteDetailViewModel(
 
     private val route = savedStateHandle.toRoute<Screen.NoteDetailRoute>()
 
-    private val _state = MutableStateFlow(NoteDetailState())
+    private val _state = MutableStateFlow(
+        NoteDetailState(
+            exportState = if (savedStateHandle.get<Boolean>(EXPORT_PENDING_KEY) == true)
+                NoteExportState.Error else NoteExportState.Idle,
+        ),
+    )
     val state: StateFlow<NoteDetailState> = _state.asStateFlow()
 
     private var nextExportRequestId = 0L
 
     init {
+        if (savedStateHandle.get<Boolean>(EXPORT_PENDING_KEY) == true)
+            savedStateHandle.remove<Boolean>(EXPORT_PENDING_KEY)
         loadNote()
     }
 
@@ -65,6 +74,7 @@ class NoteDetailViewModel(
 
         nextExportRequestId += 1
         val document = exportFormatter.format(currentState.title, currentState.content)
+        savedStateHandle[EXPORT_PENDING_KEY] = true
         _state.update {
             it.copy(
                 exportState = NoteExportState.ChooseDestination(
@@ -84,9 +94,13 @@ class NoteDetailViewModel(
     }
 
     fun onExportPickerFailed(requestId: Long) {
+        val request = _state.value.exportState as? NoteExportState.ChooseDestination ?: return
+        if (request.requestId != requestId) return
+
+        savedStateHandle.remove<Boolean>(EXPORT_PENDING_KEY)
         _state.update { currentState ->
-            val request = currentState.exportState as? NoteExportState.ChooseDestination
-            if (request?.requestId != requestId) currentState
+            val currentRequest = currentState.exportState as? NoteExportState.ChooseDestination
+            if (currentRequest?.requestId != requestId) currentState
             else currentState.copy(exportState = NoteExportState.Error)
         }
     }
@@ -95,11 +109,13 @@ class NoteDetailViewModel(
         val request = _state.value.exportState as? NoteExportState.AwaitingDestination ?: return
 
         if (destination == null) {
+            savedStateHandle.remove<Boolean>(EXPORT_PENDING_KEY)
             _state.update { it.copy(exportState = NoteExportState.Idle) }
             return
         }
 
         if (destination.isBlank()) {
+            savedStateHandle.remove<Boolean>(EXPORT_PENDING_KEY)
             _state.update { it.copy(exportState = NoteExportState.Error) }
             return
         }
@@ -117,6 +133,7 @@ class NoteDetailViewModel(
                     },
                 )
             }
+            savedStateHandle.remove<Boolean>(EXPORT_PENDING_KEY)
         }
     }
 
