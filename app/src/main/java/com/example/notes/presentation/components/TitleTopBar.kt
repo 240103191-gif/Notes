@@ -23,8 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.notes.R
+import com.example.notes.presentation.theme.NotesTheme
 
 @Composable
 fun TitleTopBar(
@@ -37,6 +39,9 @@ fun TitleTopBar(
     onFavouriteClick: () -> Unit = {},
     hasDelete: Boolean = false,
     onDeleteClick: () -> Unit = {},
+    hasExport: Boolean = false,
+    isExportEnabled: Boolean = true,
+    onExportClick: () -> Unit = {},
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -121,6 +126,25 @@ fun TitleTopBar(
                 Spacer(modifier = Modifier.width(16.dp))
             }
 
+            if (hasExport) {
+                Icon(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clickable(
+                            enabled = isExportEnabled,
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onExportClick,
+                        ),
+                    painter = painterResource(R.drawable.ic_export),
+                    contentDescription = stringResource(R.string.note_export_action),
+                    tint = MaterialTheme.colorScheme.onBackground.copy(
+                        alpha = if (isExportEnabled) 1f else 0.38f,
+                    ),
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+            }
+
             Icon(
                 modifier = Modifier
                     .size(24.dp)
@@ -139,6 +163,21 @@ fun TitleTopBar(
             modifier = Modifier.fillMaxWidth(),
             thickness = 1.dp,
             color = MaterialTheme.colorScheme.outline,
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun TitleTopBarExportPreview() {
+    NotesTheme {
+        TitleTopBar(
+            title = "Template and plan",
+            onTitleChange = {},
+            onBackClick = {},
+            onSaveClick = {},
+            hasDelete = true,
+            hasExport = true,
         )
     }
 }
