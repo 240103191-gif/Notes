@@ -36,6 +36,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.notes.R
 import com.example.notes.domain.model.LoadState
 import com.example.notes.domain.model.Note
+import com.example.notes.domain.model.NoteExportState
+import com.example.notes.presentation.components.DocumentExportEffect
 import com.example.notes.presentation.components.EmptyStateView
 import com.example.notes.presentation.components.ErrorStateView
 import com.example.notes.presentation.components.TitleTopBar
@@ -49,6 +51,13 @@ fun NoteDetailScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    DocumentExportEffect(
+        request = state.exportState as? NoteExportState.ChooseDestination,
+        onPickerLaunched = viewModel::onExportPickerLaunched,
+        onPickerFailed = viewModel::onExportPickerFailed,
+        onDestinationSelected = viewModel::onExportDestinationSelected,
+    )
+
     NoteDetailContent(
         state = state,
         onTitleChange = viewModel::onTitleChange,
@@ -57,6 +66,7 @@ fun NoteDetailScreen(
         onBackClick = viewModel::onBackClick,
         onSaveClick = viewModel::onSaveClick,
         onDeleteClick = viewModel::onDeleteClick,
+        onExportClick = viewModel::onExportClick,
         onRetryClick = viewModel::onRetryClick,
     )
 }
@@ -71,6 +81,7 @@ private fun NoteDetailContent(
     onSaveClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onRetryClick: () -> Unit,
+    onExportClick: () -> Unit = {},
 ) {
     Scaffold(
         modifier = Modifier
@@ -91,6 +102,9 @@ private fun NoteDetailContent(
                     onFavouriteClick = onFavouriteClick,
                     hasDelete = true,
                     onDeleteClick = onDeleteClick,
+                    hasExport = true,
+                    isExportEnabled = state.canExport,
+                    onExportClick = onExportClick,
                 )
             }
         },
