@@ -9,13 +9,12 @@ data class NoteDetailState(
     val title: String = "",
     val content: String = "",
     val isFavourite: Boolean = false,
+    val pendingExportFileName: String? = null,
     val exportState: NoteExportState = NoteExportState.Idle,
 ) {
 
     val canExport: Boolean
         get() = noteState is LoadState.Success &&
-            (title.isNotBlank() || content.isNotBlank()) &&
-            (exportState is NoteExportState.Idle ||
-                exportState is NoteExportState.Success ||
-                exportState is NoteExportState.Error)
+            pendingExportFileName == null &&
+            (title.isNotBlank() || content.isNotBlank())
 }

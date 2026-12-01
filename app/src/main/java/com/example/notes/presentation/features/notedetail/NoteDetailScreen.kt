@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,9 +54,8 @@ fun NoteDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     DocumentExportEffect(
-        request = state.exportState as? NoteExportState.ChooseDestination,
+        fileName = state.pendingExportFileName,
         onPickerLaunched = viewModel::onExportPickerLaunched,
-        onPickerFailed = viewModel::onExportPickerFailed,
         onDestinationSelected = viewModel::onExportDestinationSelected,
     )
 
@@ -132,30 +130,6 @@ private fun NoteDetailContent(
                     .fillMaxSize()
                     .padding(innerPadding),
             ) {
-                if (state.exportState is NoteExportState.Writing) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(16.dp),
-                            color = MaterialTheme.colorScheme.tertiary,
-                            strokeWidth = 2.dp,
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.note_export_in_progress),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
-
                 if (state.exportState is NoteExportState.Success ||
                     state.exportState is NoteExportState.Error
                 ) {
@@ -166,8 +140,11 @@ private fun NoteDetailContent(
                             .padding(horizontal = 16.dp, vertical = 8.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .background(
-                                if (isError) MaterialTheme.colorScheme.errorContainer
-                                else MaterialTheme.colorScheme.surfaceVariant,
+                                if (isError) {
+                                    MaterialTheme.colorScheme.errorContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceVariant
+                                },
                             )
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -175,12 +152,18 @@ private fun NoteDetailContent(
                         Text(
                             modifier = Modifier.weight(1f),
                             text = stringResource(
-                                if (isError) R.string.note_export_error
-                                else R.string.note_export_success,
+                                if (isError) {
+                                    R.string.note_export_error
+                                } else {
+                                    R.string.note_export_success
+                                },
                             ),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (isError) MaterialTheme.colorScheme.error
-                            else MaterialTheme.colorScheme.tertiary,
+                            color = if (isError) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.tertiary
+                            },
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
@@ -489,28 +472,6 @@ private fun NoteDetailFavouriteScreenPreview() {
                 title = sampleDetailNote.title,
                 content = sampleDetailNote.content,
                 isFavourite = true,
-            ),
-            onTitleChange = {},
-            onContentChange = {},
-            onFavouriteClick = {},
-            onBackClick = {},
-            onSaveClick = {},
-            onDeleteClick = {},
-            onRetryClick = {},
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun NoteDetailExportWritingPreview() {
-    NotesTheme {
-        NoteDetailContent(
-            state = NoteDetailState(
-                noteState = LoadState.Success(sampleDetailNote),
-                title = sampleDetailNote.title,
-                content = sampleDetailNote.content,
-                exportState = NoteExportState.Writing,
             ),
             onTitleChange = {},
             onContentChange = {},
