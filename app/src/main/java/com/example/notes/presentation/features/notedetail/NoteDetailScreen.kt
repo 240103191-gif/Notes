@@ -69,6 +69,7 @@ fun NoteDetailScreen(
         onSaveClick = viewModel::onSaveClick,
         onDeleteClick = viewModel::onDeleteClick,
         onExportClick = viewModel::onExportClick,
+        onDismissExportResult = viewModel::onDismissExportResult,
         onRetryClick = viewModel::onRetryClick,
     )
 }
@@ -84,6 +85,7 @@ private fun NoteDetailContent(
     onDeleteClick: () -> Unit,
     onRetryClick: () -> Unit,
     onExportClick: () -> Unit = {},
+    onDismissExportResult: () -> Unit = {},
 ) {
     Scaffold(
         modifier = Modifier
@@ -147,6 +149,44 @@ private fun NoteDetailContent(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.note_export_in_progress),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+
+                if (state.exportState is NoteExportState.Success ||
+                    state.exportState is NoteExportState.Error
+                ) {
+                    val isError = state.exportState is NoteExportState.Error
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(
+                                if (isError) MaterialTheme.colorScheme.errorContainer
+                                else MaterialTheme.colorScheme.surfaceVariant,
+                            )
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            modifier = Modifier.weight(1f),
+                            text = stringResource(
+                                if (isError) R.string.note_export_error
+                                else R.string.note_export_success,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (isError) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.tertiary,
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            modifier = Modifier
+                                .clickable(onClick = onDismissExportResult)
+                                .padding(8.dp),
+                            text = stringResource(R.string.note_export_dismiss),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -371,6 +411,50 @@ private fun NoteDetailExportWritingPreview() {
                 title = sampleDetailNote.title,
                 content = sampleDetailNote.content,
                 exportState = NoteExportState.Writing,
+            ),
+            onTitleChange = {},
+            onContentChange = {},
+            onFavouriteClick = {},
+            onBackClick = {},
+            onSaveClick = {},
+            onDeleteClick = {},
+            onRetryClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailExportSuccessPreview() {
+    NotesTheme {
+        NoteDetailContent(
+            state = NoteDetailState(
+                noteState = LoadState.Success(sampleDetailNote),
+                title = sampleDetailNote.title,
+                content = sampleDetailNote.content,
+                exportState = NoteExportState.Success,
+            ),
+            onTitleChange = {},
+            onContentChange = {},
+            onFavouriteClick = {},
+            onBackClick = {},
+            onSaveClick = {},
+            onDeleteClick = {},
+            onRetryClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailExportErrorPreview() {
+    NotesTheme {
+        NoteDetailContent(
+            state = NoteDetailState(
+                noteState = LoadState.Success(sampleDetailNote),
+                title = sampleDetailNote.title,
+                content = sampleDetailNote.content,
+                exportState = NoteExportState.Error,
             ),
             onTitleChange = {},
             onContentChange = {},
