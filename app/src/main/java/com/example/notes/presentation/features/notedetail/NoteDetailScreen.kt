@@ -36,6 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.notes.R
+import com.example.notes.domain.model.AppTheme
 import com.example.notes.domain.model.LoadState
 import com.example.notes.domain.model.Note
 import com.example.notes.domain.model.NoteExportState
@@ -238,7 +239,8 @@ private fun NoteDetailShimmerTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 15.dp),
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .height(56.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Spacer(
@@ -250,12 +252,19 @@ private fun NoteDetailShimmerTopBar(
             Spacer(modifier = Modifier.width(12.dp))
             Spacer(
                 modifier = Modifier
-                    .fillMaxWidth(0.45f)
+                    .weight(1f)
                     .height(22.dp)
                     .clip(RoundedCornerShape(6.dp))
                     .shimmer(),
             )
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(
+                modifier = Modifier
+                    .size(24.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .shimmer(),
+            )
+            Spacer(modifier = Modifier.width(16.dp))
             Spacer(
                 modifier = Modifier
                     .size(24.dp)
@@ -357,6 +366,97 @@ private val sampleDetailNote = Note(
     createdAt = 1700000500000L,
     formattedDate = "18.11.2026, 14:15",
 )
+
+@Composable
+private fun NoteDetailThemePreview(
+    state: NoteDetailState,
+    appTheme: AppTheme,
+) {
+    NotesTheme(appTheme = appTheme) {
+        NoteDetailContent(
+            state = state,
+            onTitleChange = {},
+            onContentChange = {},
+            onFavouriteClick = {},
+            onBackClick = {},
+            onSaveClick = {},
+            onDeleteClick = {},
+            onRetryClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailLightLoadingPreview() {
+    NoteDetailThemePreview(
+        state = NoteDetailState(noteState = LoadState.Loading),
+        appTheme = AppTheme.LIGHT,
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailDarkEmptyFieldsPreview() {
+    NoteDetailThemePreview(
+        state = NoteDetailState(
+            noteState = LoadState.Success(sampleDetailNote.copy(title = "", content = "")),
+        ),
+        appTheme = AppTheme.DARK,
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailLightEmptyFieldsPreview() {
+    NoteDetailThemePreview(
+        state = NoteDetailState(
+            noteState = LoadState.Success(sampleDetailNote.copy(title = "", content = "")),
+        ),
+        appTheme = AppTheme.LIGHT,
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailLightFilledPreview() {
+    NoteDetailThemePreview(
+        state = NoteDetailState(
+            noteState = LoadState.Success(sampleDetailNote),
+            title = sampleDetailNote.title,
+            content = sampleDetailNote.content,
+        ),
+        appTheme = AppTheme.LIGHT,
+    )
+}
+
+@Preview(showBackground = true, widthDp = 320)
+@Composable
+private fun NoteDetailDarkNarrowLongTitlePreview() {
+    val title = "A very long title for a note that must fit beside four actions"
+    NoteDetailThemePreview(
+        state = NoteDetailState(
+            noteState = LoadState.Success(sampleDetailNote),
+            title = title,
+            content = sampleDetailNote.content,
+        ),
+        appTheme = AppTheme.DARK,
+    )
+}
+
+@Preview(showBackground = true, widthDp = 320)
+@Composable
+private fun NoteDetailLightNarrowLongTitlePreview() {
+    val title = "A very long title for a note that must fit beside four actions"
+    NoteDetailThemePreview(
+        state = NoteDetailState(
+            noteState = LoadState.Success(sampleDetailNote),
+            title = title,
+            content = sampleDetailNote.content,
+        ),
+        appTheme = AppTheme.LIGHT,
+    )
+}
 
 @Preview(showBackground = true)
 @Composable
