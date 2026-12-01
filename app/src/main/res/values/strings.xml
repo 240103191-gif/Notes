@@ -16,7 +16,7 @@
     <string name="note_export_in_progress">Exporting note…</string>
     <string name="note_export_success">Note exported</string>
     <string name="note_export_error">Couldn’t export note. Try again.</string>
-    <string name="note_export_dismiss">Dismiss export message</string>
+    <string name="note_export_dismiss">Dismiss</string>
     <string name="quote_text_format">“%1$s”</string>
     <string name="quote_author_format">— %1$s</string>
     <string name="note_title_placeholder">Title</string>

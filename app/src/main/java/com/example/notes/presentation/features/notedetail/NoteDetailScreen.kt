@@ -1,5 +1,6 @@
 package com.example.notes.presentation.features.notedetail
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.notes.R
+import com.example.notes.domain.model.AppTheme
 import com.example.notes.domain.model.LoadState
 import com.example.notes.domain.model.Note
 import com.example.notes.domain.model.NoteExportState
@@ -67,6 +70,7 @@ fun NoteDetailScreen(
         onSaveClick = viewModel::onSaveClick,
         onDeleteClick = viewModel::onDeleteClick,
         onExportClick = viewModel::onExportClick,
+        onDismissExportResult = viewModel::onDismissExportResult,
         onRetryClick = viewModel::onRetryClick,
     )
 }
@@ -82,6 +86,7 @@ private fun NoteDetailContent(
     onDeleteClick: () -> Unit,
     onRetryClick: () -> Unit,
     onExportClick: () -> Unit = {},
+    onDismissExportResult: () -> Unit = {},
 ) {
     Scaffold(
         modifier = Modifier
@@ -122,35 +127,103 @@ private fun NoteDetailContent(
                 message = stringResource(R.string.error_loading_note),
                 onRetryClick = onRetryClick,
             )
-            is LoadState.Success -> TextField(
+            is LoadState.Success -> Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-                value = state.content,
-                onValueChange = onContentChange,
-                placeholder = {
-                    Text(
-                        text = stringResource(R.string.note_content_placeholder),
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontWeight = FontWeight.Normal,
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    fontWeight = FontWeight.Normal,
-                    color = MaterialTheme.colorScheme.onSurface,
-                ),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    disabledContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    disabledIndicatorColor = Color.Transparent,
-                    cursorColor = MaterialTheme.colorScheme.onBackground,
-                ),
-            )
+            ) {
+                if (state.exportState is NoteExportState.Writing) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            color = MaterialTheme.colorScheme.tertiary,
+                            strokeWidth = 2.dp,
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.note_export_in_progress),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+
+                if (state.exportState is NoteExportState.Success ||
+                    state.exportState is NoteExportState.Error
+                ) {
+                    val isError = state.exportState is NoteExportState.Error
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(
+                                if (isError) MaterialTheme.colorScheme.errorContainer
+                                else MaterialTheme.colorScheme.surfaceVariant,
+                            )
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            modifier = Modifier.weight(1f),
+                            text = stringResource(
+                                if (isError) R.string.note_export_error
+                                else R.string.note_export_success,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (isError) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.tertiary,
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            modifier = Modifier
+                                .clickable(onClick = onDismissExportResult)
+                                .padding(8.dp),
+                            text = stringResource(R.string.note_export_dismiss),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+
+                TextField(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    value = state.content,
+                    onValueChange = onContentChange,
+                    placeholder = {
+                        Text(
+                            text = stringResource(R.string.note_content_placeholder),
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontWeight = FontWeight.Normal,
+                            ),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = FontWeight.Normal,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        disabledContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent,
+                        cursorColor = MaterialTheme.colorScheme.onBackground,
+                    ),
+                )
+            }
         }
     }
 }
@@ -166,7 +239,8 @@ private fun NoteDetailShimmerTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 15.dp),
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .height(56.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Spacer(
@@ -178,12 +252,19 @@ private fun NoteDetailShimmerTopBar(
             Spacer(modifier = Modifier.width(12.dp))
             Spacer(
                 modifier = Modifier
-                    .fillMaxWidth(0.45f)
+                    .weight(1f)
                     .height(22.dp)
                     .clip(RoundedCornerShape(6.dp))
                     .shimmer(),
             )
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(
+                modifier = Modifier
+                    .size(24.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .shimmer(),
+            )
+            Spacer(modifier = Modifier.width(16.dp))
             Spacer(
                 modifier = Modifier
                     .size(24.dp)
@@ -286,6 +367,97 @@ private val sampleDetailNote = Note(
     formattedDate = "18.11.2026, 14:15",
 )
 
+@Composable
+private fun NoteDetailThemePreview(
+    state: NoteDetailState,
+    appTheme: AppTheme,
+) {
+    NotesTheme(appTheme = appTheme) {
+        NoteDetailContent(
+            state = state,
+            onTitleChange = {},
+            onContentChange = {},
+            onFavouriteClick = {},
+            onBackClick = {},
+            onSaveClick = {},
+            onDeleteClick = {},
+            onRetryClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailLightLoadingPreview() {
+    NoteDetailThemePreview(
+        state = NoteDetailState(noteState = LoadState.Loading),
+        appTheme = AppTheme.LIGHT,
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailDarkEmptyFieldsPreview() {
+    NoteDetailThemePreview(
+        state = NoteDetailState(
+            noteState = LoadState.Success(sampleDetailNote.copy(title = "", content = "")),
+        ),
+        appTheme = AppTheme.DARK,
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailLightEmptyFieldsPreview() {
+    NoteDetailThemePreview(
+        state = NoteDetailState(
+            noteState = LoadState.Success(sampleDetailNote.copy(title = "", content = "")),
+        ),
+        appTheme = AppTheme.LIGHT,
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailLightFilledPreview() {
+    NoteDetailThemePreview(
+        state = NoteDetailState(
+            noteState = LoadState.Success(sampleDetailNote),
+            title = sampleDetailNote.title,
+            content = sampleDetailNote.content,
+        ),
+        appTheme = AppTheme.LIGHT,
+    )
+}
+
+@Preview(showBackground = true, widthDp = 320)
+@Composable
+private fun NoteDetailDarkNarrowLongTitlePreview() {
+    val title = "A very long title for a note that must fit beside four actions"
+    NoteDetailThemePreview(
+        state = NoteDetailState(
+            noteState = LoadState.Success(sampleDetailNote),
+            title = title,
+            content = sampleDetailNote.content,
+        ),
+        appTheme = AppTheme.DARK,
+    )
+}
+
+@Preview(showBackground = true, widthDp = 320)
+@Composable
+private fun NoteDetailLightNarrowLongTitlePreview() {
+    val title = "A very long title for a note that must fit beside four actions"
+    NoteDetailThemePreview(
+        state = NoteDetailState(
+            noteState = LoadState.Success(sampleDetailNote),
+            title = title,
+            content = sampleDetailNote.content,
+        ),
+        appTheme = AppTheme.LIGHT,
+    )
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun NoteDetailFilledScreenPreview() {
@@ -317,6 +489,72 @@ private fun NoteDetailFavouriteScreenPreview() {
                 title = sampleDetailNote.title,
                 content = sampleDetailNote.content,
                 isFavourite = true,
+            ),
+            onTitleChange = {},
+            onContentChange = {},
+            onFavouriteClick = {},
+            onBackClick = {},
+            onSaveClick = {},
+            onDeleteClick = {},
+            onRetryClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailExportWritingPreview() {
+    NotesTheme {
+        NoteDetailContent(
+            state = NoteDetailState(
+                noteState = LoadState.Success(sampleDetailNote),
+                title = sampleDetailNote.title,
+                content = sampleDetailNote.content,
+                exportState = NoteExportState.Writing,
+            ),
+            onTitleChange = {},
+            onContentChange = {},
+            onFavouriteClick = {},
+            onBackClick = {},
+            onSaveClick = {},
+            onDeleteClick = {},
+            onRetryClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailExportSuccessPreview() {
+    NotesTheme {
+        NoteDetailContent(
+            state = NoteDetailState(
+                noteState = LoadState.Success(sampleDetailNote),
+                title = sampleDetailNote.title,
+                content = sampleDetailNote.content,
+                exportState = NoteExportState.Success,
+            ),
+            onTitleChange = {},
+            onContentChange = {},
+            onFavouriteClick = {},
+            onBackClick = {},
+            onSaveClick = {},
+            onDeleteClick = {},
+            onRetryClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailExportErrorPreview() {
+    NotesTheme {
+        NoteDetailContent(
+            state = NoteDetailState(
+                noteState = LoadState.Success(sampleDetailNote),
+                title = sampleDetailNote.title,
+                content = sampleDetailNote.content,
+                exportState = NoteExportState.Error,
             ),
             onTitleChange = {},
             onContentChange = {},
