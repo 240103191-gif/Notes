@@ -4,8 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.example.notes.domain.formatter.NoteExportFormatter
 import com.example.notes.domain.model.LoadState
+import com.example.notes.domain.model.NoteExportDocument
 import com.example.notes.domain.model.NoteExportState
 import com.example.notes.domain.model.Result
 import com.example.notes.domain.model.toItemLoadState
@@ -25,7 +25,6 @@ private const val EXPORT_PENDING_KEY = "note_export_pending"
 class NoteDetailViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val noteRepository: NoteRepository,
-    private val exportFormatter: NoteExportFormatter,
     private val exportRepository: NoteExportRepository,
     private val navigator: AppNavigator,
 ) : ViewModel() {
@@ -73,7 +72,7 @@ class NoteDetailViewModel(
         if (!currentState.canExport) return
 
         nextExportRequestId += 1
-        val document = exportFormatter.format(currentState.title, currentState.content)
+        val document = NoteExportDocument.create(currentState.title, currentState.content)
         savedStateHandle[EXPORT_PENDING_KEY] = true
         _state.update {
             it.copy(

@@ -11,7 +11,6 @@
     <string name="empty_quote_message">No quote available</string>
     <string name="empty_note_detail_message">Note not found</string>
     <string name="untitled_note">Untitled</string>
-    <string name="note_export_default_name">Untitled note</string>
     <string name="note_export_action">Export as TXT</string>
     <string name="note_export_in_progress">Exporting note…</string>
     <string name="note_export_success">Note exported</string>
