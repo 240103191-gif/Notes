@@ -1,8 +1,10 @@
 package com.example.notes.presentation.features.notedetail
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -139,48 +141,15 @@ private fun NoteDetailContent(
                 if (state.exportState is NoteExportState.Success ||
                     state.exportState is NoteExportState.Error
                 ) {
-                    val isError = state.exportState is NoteExportState.Error
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(
-                                if (isError) {
-                                    MaterialTheme.colorScheme.errorContainer
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceVariant
-                                },
-                            )
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            modifier = Modifier.weight(1f),
-                            text = stringResource(
-                                if (isError) {
-                                    R.string.note_export_error
-                                } else {
-                                    R.string.note_export_success
-                                },
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (isError) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.tertiary
-                            },
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            modifier = Modifier
-                                .clickable(onClick = onDismissExportResult)
-                                .padding(8.dp),
-                            text = stringResource(R.string.note_export_dismiss),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
+                    NoteExportStatusCard(
+                        isError = state.exportState is NoteExportState.Error,
+                        onDismissClick = onDismissExportResult,
+                        modifier = Modifier.padding(
+                            start = 16.dp,
+                            top = 12.dp,
+                            end = 16.dp,
+                        ),
+                    )
                 }
 
                 TextField(
@@ -213,6 +182,73 @@ private fun NoteDetailContent(
                     ),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun NoteExportStatusCard(
+    isError: Boolean,
+    onDismissClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val cardShape = RoundedCornerShape(14.dp)
+    val buttonShape = RoundedCornerShape(10.dp)
+    val borderColor = if (isError) {
+        MaterialTheme.colorScheme.error
+    } else {
+        MaterialTheme.colorScheme.outline
+    }
+    val textColor = if (isError) {
+        MaterialTheme.colorScheme.error
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val messageRes = if (isError) {
+        R.string.note_export_error
+    } else {
+        R.string.note_export_success
+    }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(cardShape)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(
+                width = 1.dp,
+                color = borderColor,
+                shape = cardShape,
+            )
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = stringResource(messageRes),
+            style = MaterialTheme.typography.bodyMedium,
+            color = textColor,
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Box(
+            modifier = Modifier
+                .clip(buttonShape)
+                .background(MaterialTheme.colorScheme.primary)
+                .border(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.outline,
+                    shape = buttonShape,
+                )
+                .clickable(onClick = onDismissClick)
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = stringResource(R.string.note_export_dismiss),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onPrimary,
+            )
         }
     }
 }
