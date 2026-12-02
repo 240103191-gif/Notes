@@ -5,8 +5,10 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
+import androidx.work.WorkManager
 import com.example.notes.data.local.NoteExportRepositoryImpl
 import com.example.notes.data.local.NoteRepositoryImpl
+import com.example.notes.data.local.RecycleBinCleanupRepositoryImpl
 import com.example.notes.data.local.ThemeRepositoryImpl
 import com.example.notes.data.local.db.AppDatabase
 import com.example.notes.data.local.mapper.NoteMapper
@@ -16,6 +18,7 @@ import com.example.notes.data.remote.mapper.QuoteMapper
 import com.example.notes.domain.repository.NoteExportRepository
 import com.example.notes.domain.repository.NoteRepository
 import com.example.notes.domain.repository.QuoteRepository
+import com.example.notes.domain.repository.RecycleBinCleanupRepository
 import com.example.notes.domain.repository.ThemeRepository
 import com.example.notes.presentation.features.favourites.FavouritesViewModel
 import com.example.notes.presentation.features.notecreate.NoteCreateViewModel
@@ -64,6 +67,10 @@ val appModule = module {
     }
 
     single {
+        WorkManager.getInstance(androidContext())
+    }
+
+    single {
         OkHttpClient.Builder()
             .connectTimeout(NETWORK_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(NETWORK_TIMEOUT_SECONDS, TimeUnit.SECONDS)
@@ -103,6 +110,12 @@ val appModule = module {
     single<NoteExportRepository> {
         NoteExportRepositoryImpl(
             contentResolver = androidContext().contentResolver,
+        )
+    }
+
+    single<RecycleBinCleanupRepository> {
+        RecycleBinCleanupRepositoryImpl(
+            workManager = get(),
         )
     }
 
