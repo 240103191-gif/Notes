@@ -41,7 +41,10 @@ class RecycleBinViewModel(
 
     fun onRestoreClick(note: Note) {
         viewModelScope.launch {
-            val restoredNote = note.copy(isDeleted = false)
+            val restoredNote = note.copy(
+                isDeleted = false,
+                deletedAt = null,
+            )
             if (noteRepository.updateNote(restoredNote) is Result.Success) {
                 val notesResult = noteRepository.getDeletedNotes()
                 _state.update {
