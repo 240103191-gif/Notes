@@ -74,6 +74,11 @@ The project uses MVVM and Clean Architecture in a single `:app` module. The code
 | :---: | :---: | :---: |
 | ![Recycle Bin Shimmer](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/recycle-bin-shimmer.png) | ![Recycle Bin Empty](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/recycle-bin-empty.png) | ![Recycle Bin List](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/recycle-bin.png) |
 
-## Group Members
+## Team Members & Contributions
 
-- Kamila Bizhanova
+- **Kamila Bizhanova** - sole developer (100% contribution across all project stages):
+  - **UI & Navigation:** Designed the Material 3 dark and light themes, reusable Compose components, shimmer loading skeletons, and all screens (`NoteListScreen`, `NoteCreateScreen`, `NoteDetailScreen`, `FavouritesScreen`, `RecycleBinScreen`, `ThemeChangeBottomSheet`) with type-safe Jetpack Navigation (`AppNavigator` and `AppNavHost`).
+  - **Networking & State Management:** Integrated the remote quote REST API using Retrofit, OkHttp, and Kotlinx Serialization, and implemented `StateFlow` ViewModels with unified `LoadState` (`Loading`, `Empty`, `Success`, `Error`) and retry handling.
+  - **Local Database (Room):** Implemented `AppDatabase`, `NoteDao`, `NoteEntity`, and `NoteMapper` supporting full CRUD operations, favourite notes filtering, and soft/hard deletion via the recycle bin.
+  - **Theme Persistence (DataStore):** Implemented `ThemeRepositoryImpl` backed by Preferences DataStore to save and observe the selected dark or light app theme across launches.
+  - **TXT Note Export & Final Integration:** Implemented safe `.txt` document formatting (`NoteExportDocument`), UTF-8 file writing via Android Storage Access Framework (`CreateDocument` and `ContentResolver` on `Dispatchers.IO`), the detail screen overflow actions menu, and dismissible export status feedback.
