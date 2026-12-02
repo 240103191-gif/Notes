@@ -64,6 +64,8 @@ fun NoteDetailScreen(
         onTitleChange = viewModel::onTitleChange,
         onContentChange = viewModel::onContentChange,
         onFavouriteClick = viewModel::onFavouriteClick,
+        onMoreMenuClick = viewModel::onMoreMenuClick,
+        onDismissMoreMenu = viewModel::onDismissMoreMenu,
         onBackClick = viewModel::onBackClick,
         onSaveClick = viewModel::onSaveClick,
         onDeleteClick = viewModel::onDeleteClick,
@@ -83,6 +85,8 @@ private fun NoteDetailContent(
     onSaveClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onRetryClick: () -> Unit,
+    onMoreMenuClick: () -> Unit = {},
+    onDismissMoreMenu: () -> Unit = {},
     onExportClick: () -> Unit = {},
     onDismissExportResult: () -> Unit = {},
 ) {
@@ -103,11 +107,13 @@ private fun NoteDetailContent(
                     onSaveClick = onSaveClick,
                     isFavourite = state.isFavourite,
                     onFavouriteClick = onFavouriteClick,
-                    hasDelete = true,
-                    onDeleteClick = onDeleteClick,
-                    hasExport = true,
+                    hasMoreActions = true,
+                    isMoreMenuExpanded = state.isMoreMenuExpanded,
                     isExportEnabled = state.canExport,
+                    onMoreMenuClick = onMoreMenuClick,
+                    onDismissMoreMenu = onDismissMoreMenu,
                     onExportClick = onExportClick,
+                    onDeleteClick = onDeleteClick,
                 )
             }
         },
@@ -241,13 +247,6 @@ private fun NoteDetailShimmerTopBar(
                     .shimmer(),
             )
             Spacer(modifier = Modifier.width(12.dp))
-            Spacer(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .shimmer(),
-            )
-            Spacer(modifier = Modifier.width(16.dp))
             Spacer(
                 modifier = Modifier
                     .size(24.dp)
