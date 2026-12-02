@@ -83,14 +83,14 @@ private fun NoteDetailContent(
     onTitleChange: (String) -> Unit,
     onContentChange: (String) -> Unit,
     onFavouriteClick: () -> Unit,
+    onMoreMenuClick: () -> Unit,
+    onDismissMoreMenu: () -> Unit,
     onBackClick: () -> Unit,
     onSaveClick: () -> Unit,
     onDeleteClick: () -> Unit,
+    onExportClick: () -> Unit,
+    onDismissExportResult: () -> Unit,
     onRetryClick: () -> Unit,
-    onMoreMenuClick: () -> Unit = {},
-    onDismissMoreMenu: () -> Unit = {},
-    onExportClick: () -> Unit = {},
-    onDismissExportResult: () -> Unit = {},
 ) {
     Scaffold(
         modifier = Modifier
@@ -383,22 +383,32 @@ private val sampleDetailNote = Note(
     content = "Spec kit helps structure clean project specifications and plans.",
     createdAt = 1700000500000L,
     formattedDate = "18.11.2026, 14:15",
+    isFavourite = true,
 )
 
+private val noteDetailStateStub = NoteDetailState(
+    noteState = LoadState.Success(sampleDetailNote),
+    title = sampleDetailNote.title,
+    content = sampleDetailNote.content,
+    isFavourite = sampleDetailNote.isFavourite,
+)
+
+@Preview(showBackground = true)
 @Composable
-private fun NoteDetailThemePreview(
-    state: NoteDetailState,
-    appTheme: AppTheme,
-) {
-    NotesTheme(appTheme = appTheme) {
+private fun NoteDetailFilledDarkPreview() {
+    NotesTheme {
         NoteDetailContent(
-            state = state,
+            state = noteDetailStateStub,
             onTitleChange = {},
             onContentChange = {},
             onFavouriteClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
             onBackClick = {},
             onSaveClick = {},
             onDeleteClick = {},
+            onExportClick = {},
+            onDismissExportResult = {},
             onRetryClick = {},
         )
     }
@@ -406,92 +416,20 @@ private fun NoteDetailThemePreview(
 
 @Preview(showBackground = true)
 @Composable
-private fun NoteDetailLightLoadingPreview() {
-    NoteDetailThemePreview(
-        state = NoteDetailState(noteState = LoadState.Loading),
-        appTheme = AppTheme.LIGHT,
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun NoteDetailDarkEmptyFieldsPreview() {
-    NoteDetailThemePreview(
-        state = NoteDetailState(
-            noteState = LoadState.Success(sampleDetailNote.copy(title = "", content = "")),
-        ),
-        appTheme = AppTheme.DARK,
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun NoteDetailLightEmptyFieldsPreview() {
-    NoteDetailThemePreview(
-        state = NoteDetailState(
-            noteState = LoadState.Success(sampleDetailNote.copy(title = "", content = "")),
-        ),
-        appTheme = AppTheme.LIGHT,
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun NoteDetailLightFilledPreview() {
-    NoteDetailThemePreview(
-        state = NoteDetailState(
-            noteState = LoadState.Success(sampleDetailNote),
-            title = sampleDetailNote.title,
-            content = sampleDetailNote.content,
-        ),
-        appTheme = AppTheme.LIGHT,
-    )
-}
-
-@Preview(showBackground = true, widthDp = 320)
-@Composable
-private fun NoteDetailDarkNarrowLongTitlePreview() {
-    val title = "A very long title for a note that must fit beside four actions"
-    NoteDetailThemePreview(
-        state = NoteDetailState(
-            noteState = LoadState.Success(sampleDetailNote),
-            title = title,
-            content = sampleDetailNote.content,
-        ),
-        appTheme = AppTheme.DARK,
-    )
-}
-
-@Preview(showBackground = true, widthDp = 320)
-@Composable
-private fun NoteDetailLightNarrowLongTitlePreview() {
-    val title = "A very long title for a note that must fit beside four actions"
-    NoteDetailThemePreview(
-        state = NoteDetailState(
-            noteState = LoadState.Success(sampleDetailNote),
-            title = title,
-            content = sampleDetailNote.content,
-        ),
-        appTheme = AppTheme.LIGHT,
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun NoteDetailFilledScreenPreview() {
-    NotesTheme {
+private fun NoteDetailFilledLightPreview() {
+    NotesTheme(appTheme = AppTheme.LIGHT) {
         NoteDetailContent(
-            state = NoteDetailState(
-                noteState = LoadState.Success(sampleDetailNote),
-                title = sampleDetailNote.title,
-                content = sampleDetailNote.content,
-            ),
+            state = noteDetailStateStub,
             onTitleChange = {},
             onContentChange = {},
             onFavouriteClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
             onBackClick = {},
             onSaveClick = {},
             onDeleteClick = {},
+            onExportClick = {},
+            onDismissExportResult = {},
             onRetryClick = {},
         )
     }
@@ -499,21 +437,20 @@ private fun NoteDetailFilledScreenPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun NoteDetailFavouriteScreenPreview() {
+private fun NoteDetailMenuExpandedDarkPreview() {
     NotesTheme {
         NoteDetailContent(
-            state = NoteDetailState(
-                noteState = LoadState.Success(sampleDetailNote.copy(isFavourite = true)),
-                title = sampleDetailNote.title,
-                content = sampleDetailNote.content,
-                isFavourite = true,
-            ),
+            state = noteDetailStateStub.copy(isMoreMenuExpanded = true),
             onTitleChange = {},
             onContentChange = {},
             onFavouriteClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
             onBackClick = {},
             onSaveClick = {},
             onDeleteClick = {},
+            onExportClick = {},
+            onDismissExportResult = {},
             onRetryClick = {},
         )
     }
@@ -521,21 +458,20 @@ private fun NoteDetailFavouriteScreenPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun NoteDetailExportSuccessPreview() {
-    NotesTheme {
+private fun NoteDetailMenuExpandedLightPreview() {
+    NotesTheme(appTheme = AppTheme.LIGHT) {
         NoteDetailContent(
-            state = NoteDetailState(
-                noteState = LoadState.Success(sampleDetailNote),
-                title = sampleDetailNote.title,
-                content = sampleDetailNote.content,
-                exportState = NoteExportState.Success,
-            ),
+            state = noteDetailStateStub.copy(isMoreMenuExpanded = true),
             onTitleChange = {},
             onContentChange = {},
             onFavouriteClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
             onBackClick = {},
             onSaveClick = {},
             onDeleteClick = {},
+            onExportClick = {},
+            onDismissExportResult = {},
             onRetryClick = {},
         )
     }
@@ -543,21 +479,20 @@ private fun NoteDetailExportSuccessPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun NoteDetailExportErrorPreview() {
+private fun NoteDetailExportSuccessDarkPreview() {
     NotesTheme {
         NoteDetailContent(
-            state = NoteDetailState(
-                noteState = LoadState.Success(sampleDetailNote),
-                title = sampleDetailNote.title,
-                content = sampleDetailNote.content,
-                exportState = NoteExportState.Error,
-            ),
+            state = noteDetailStateStub.copy(exportState = NoteExportState.Success),
             onTitleChange = {},
             onContentChange = {},
             onFavouriteClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
             onBackClick = {},
             onSaveClick = {},
             onDeleteClick = {},
+            onExportClick = {},
+            onDismissExportResult = {},
             onRetryClick = {},
         )
     }
@@ -565,20 +500,62 @@ private fun NoteDetailExportErrorPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun NoteDetailUntitledScreenPreview() {
-    NotesTheme {
+private fun NoteDetailExportSuccessLightPreview() {
+    NotesTheme(appTheme = AppTheme.LIGHT) {
         NoteDetailContent(
-            state = NoteDetailState(
-                noteState = LoadState.Success(sampleDetailNote.copy(title = "")),
-                title = "",
-                content = sampleDetailNote.content,
-            ),
+            state = noteDetailStateStub.copy(exportState = NoteExportState.Success),
             onTitleChange = {},
             onContentChange = {},
             onFavouriteClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
             onBackClick = {},
             onSaveClick = {},
             onDeleteClick = {},
+            onExportClick = {},
+            onDismissExportResult = {},
+            onRetryClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailExportErrorDarkPreview() {
+    NotesTheme {
+        NoteDetailContent(
+            state = noteDetailStateStub.copy(exportState = NoteExportState.Error),
+            onTitleChange = {},
+            onContentChange = {},
+            onFavouriteClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
+            onBackClick = {},
+            onSaveClick = {},
+            onDeleteClick = {},
+            onExportClick = {},
+            onDismissExportResult = {},
+            onRetryClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NoteDetailExportErrorLightPreview() {
+    NotesTheme(appTheme = AppTheme.LIGHT) {
+        NoteDetailContent(
+            state = noteDetailStateStub.copy(exportState = NoteExportState.Error),
+            onTitleChange = {},
+            onContentChange = {},
+            onFavouriteClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
+            onBackClick = {},
+            onSaveClick = {},
+            onDeleteClick = {},
+            onExportClick = {},
+            onDismissExportResult = {},
             onRetryClick = {},
         )
     }
@@ -595,9 +572,13 @@ private fun NoteDetailShimmerScreenPreview() {
             onTitleChange = {},
             onContentChange = {},
             onFavouriteClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
             onBackClick = {},
             onSaveClick = {},
             onDeleteClick = {},
+            onExportClick = {},
+            onDismissExportResult = {},
             onRetryClick = {},
         )
     }
@@ -614,9 +595,13 @@ private fun NoteDetailEmptyScreenPreview() {
             onTitleChange = {},
             onContentChange = {},
             onFavouriteClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
             onBackClick = {},
             onSaveClick = {},
             onDeleteClick = {},
+            onExportClick = {},
+            onDismissExportResult = {},
             onRetryClick = {},
         )
     }
@@ -633,9 +618,13 @@ private fun NoteDetailErrorScreenPreview() {
             onTitleChange = {},
             onContentChange = {},
             onFavouriteClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
             onBackClick = {},
             onSaveClick = {},
             onDeleteClick = {},
+            onExportClick = {},
+            onDismissExportResult = {},
             onRetryClick = {},
         )
     }
