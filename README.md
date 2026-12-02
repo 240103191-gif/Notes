@@ -48,31 +48,31 @@ The project uses MVVM and Clean Architecture in a single `:app` module. The code
 
 | Shimmer Loading | Empty Notes | Quote Error (Offline) | Quote Retry Shimmer |
 | :---: | :---: | :---: | :---: |
-| ![Home Shimmer](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/notes-shimmer.png) | ![Empty Notes](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/notes-empty.png) | ![Quote Error](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/notes-quote-error.png) | ![Quote Retry Shimmer](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/notes-quote-shimmer.png) |
+| ![Home Shimmer](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/notes-shimmer.png) | ![Empty Notes](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/notes-empty.png) | ![Quote Error](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/notes-quote-error.png) | ![Quote Retry Shimmer](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/notes-quote-shimmer.png) |
 
 | Dark Theme | Light Theme | Top Menu | Theme Bottom Sheet |
 | :---: | :---: | :---: | :---: |
-| ![Dark Theme](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/notes-list-dark.png) | ![Light Theme](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/notes-list-light.png) | ![Top Menu](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/notes-menu.png) | ![Theme Bottom Sheet](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/theme-bottom-sheet.png) |
+| ![Dark Theme](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/notes-list-dark.png) | ![Light Theme](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/notes-list-light.png) | ![Top Menu](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/notes-menu.png) | ![Theme Bottom Sheet](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/theme-bottom-sheet.png) |
 
 ### Create, Edit & Export to TXT
 
 | Create Note (Empty) | Create Note (Filled) | Detail Shimmer |
 | :---: | :---: | :---: |
-| ![Create Empty](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/note-create-empty.png) | ![Create Filled](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/note-create.png) | ![Detail Shimmer](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/note-detail-shimmer.png) |
+| ![Create Empty](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/note-create-empty.png) | ![Create Filled](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/note-create.png) | ![Detail Shimmer](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/note-detail-shimmer.png) |
 
 | Detail Actions Menu | System File Picker | Exported Status | Exported TXT File |
 | :---: | :---: | :---: | :---: |
-| ![Detail Menu](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/note-detail-menu.png) | ![System Picker](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/note-export-picker.png) | ![Exported Status](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/note-export.png) | ![Exported TXT](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/exported-note.png) |
+| ![Detail Menu](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/note-detail-menu.png) | ![System Picker](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/note-export-picker.png) | ![Exported Status](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/note-export.png) | ![Exported TXT](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/exported-note.png) |
 
 ### Favourites & Recycle Bin
 
 | Favourites Shimmer | Favourites Empty | Favourites List |
 | :---: | :---: | :---: |
-| ![Favourites Shimmer](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/favourites-shimmer.png) | ![Favourites Empty](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/favourites-empty.png) | ![Favourites List](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/favourites.png) |
+| ![Favourites Shimmer](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/favourites-shimmer.png) | ![Favourites Empty](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/favourites-empty.png) | ![Favourites List](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/favourites.png) |
 
 | Recycle Bin Shimmer | Recycle Bin Empty | Recycle Bin List |
 | :---: | :---: | :---: |
-| ![Recycle Bin Shimmer](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/recycle-bin-shimmer.png) | ![Recycle Bin Empty](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/recycle-bin-empty.png) | ![Recycle Bin List](https://raw.githubusercontent.com/240103191-gif/Notes/setup/final-readme-and-screenshots/screenshots/recycle-bin.png) |
+| ![Recycle Bin Shimmer](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/recycle-bin-shimmer.png) | ![Recycle Bin Empty](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/recycle-bin-empty.png) | ![Recycle Bin List](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/recycle-bin.png) |
 
 ## Team Members & Contributions
 
