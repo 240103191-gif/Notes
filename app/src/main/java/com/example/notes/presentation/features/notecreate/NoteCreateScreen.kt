@@ -59,7 +59,6 @@ private fun NoteCreateContent(
                 onSaveClick = onSaveClick,
                 isFavourite = state.isFavourite,
                 onFavouriteClick = onFavouriteClick,
-                hasDelete = false,
             )
         },
     ) { innerPadding ->

@@ -60,6 +60,14 @@ class NoteDetailViewModel(
         _state.update { it.copy(isFavourite = !it.isFavourite) }
     }
 
+    fun onMoreMenuClick() {
+        _state.update { it.copy(isMoreMenuExpanded = true) }
+    }
+
+    fun onDismissMoreMenu() {
+        _state.update { it.copy(isMoreMenuExpanded = false) }
+    }
+
     fun onBackClick() {
         navigator.navigateBack()
     }
@@ -70,7 +78,10 @@ class NoteDetailViewModel(
 
     fun onExportClick() {
         val currentState = _state.value
-        if (!currentState.canExport) return
+        if (!currentState.canExport) {
+            _state.update { it.copy(isMoreMenuExpanded = false) }
+            return
+        }
 
         val document = NoteExportDocument.create(
             title = currentState.title,
@@ -79,6 +90,7 @@ class NoteDetailViewModel(
         pendingExportDocument = document
         _state.update {
             it.copy(
+                isMoreMenuExpanded = false,
                 pendingExportFileName = document.fileName,
                 exportState = NoteExportState.Idle,
             )
@@ -128,6 +140,7 @@ class NoteDetailViewModel(
     }
 
     fun onDeleteClick() {
+        _state.update { it.copy(isMoreMenuExpanded = false) }
         val note = (_state.value.noteState as? LoadState.Success)?.data ?: return
 
         viewModelScope.launch {

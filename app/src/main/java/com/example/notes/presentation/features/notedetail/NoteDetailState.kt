@@ -9,6 +9,7 @@ data class NoteDetailState(
     val title: String = "",
     val content: String = "",
     val isFavourite: Boolean = false,
+    val isMoreMenuExpanded: Boolean = false,
     val pendingExportFileName: String? = null,
     val exportState: NoteExportState = NoteExportState.Idle,
 ) {

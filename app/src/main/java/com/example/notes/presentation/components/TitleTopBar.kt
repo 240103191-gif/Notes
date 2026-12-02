@@ -1,7 +1,10 @@
 package com.example.notes.presentation.components
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,11 +42,13 @@ fun TitleTopBar(
     modifier: Modifier = Modifier,
     isFavourite: Boolean = false,
     onFavouriteClick: () -> Unit = {},
-    hasDelete: Boolean = false,
-    onDeleteClick: () -> Unit = {},
-    hasExport: Boolean = false,
+    hasMoreActions: Boolean = false,
+    isMoreMenuExpanded: Boolean = false,
     isExportEnabled: Boolean = true,
+    onMoreMenuClick: () -> Unit = {},
+    onDismissMoreMenu: () -> Unit = {},
     onExportClick: () -> Unit = {},
+    onDeleteClick: () -> Unit = {},
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -110,38 +117,58 @@ fun TitleTopBar(
             )
             Spacer(modifier = Modifier.width(16.dp))
 
-            if (hasDelete) {
-                Icon(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = onDeleteClick,
-                        ),
-                    painter = painterResource(R.drawable.ic_delete),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                )
-                Spacer(modifier = Modifier.width(16.dp))
-            }
+            if (hasMoreActions) {
+                val exportColor = if (isExportEnabled) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
 
-            if (hasExport) {
-                Icon(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clickable(
-                            enabled = isExportEnabled,
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = onExportClick,
+                Box {
+                    Icon(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = onMoreMenuClick,
+                            ),
+                        painter = painterResource(R.drawable.ic_more_vert),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onBackground,
+                    )
+                    DropdownMenu(
+                        expanded = isMoreMenuExpanded,
+                        onDismissRequest = onDismissMoreMenu,
+                        shape = RoundedCornerShape(14.dp),
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outline,
                         ),
-                    painter = painterResource(R.drawable.ic_export),
-                    contentDescription = stringResource(R.string.note_export_action),
-                    tint = MaterialTheme.colorScheme.onBackground.copy(
-                        alpha = if (isExportEnabled) 1f else 0.38f,
-                    ),
-                )
+                    ) {
+                        TitleTopBarMenuItem(
+                            iconRes = R.drawable.ic_export,
+                            text = stringResource(R.string.note_export_action),
+                            iconTint = exportColor,
+                            textColor = exportColor,
+                            enabled = isExportEnabled,
+                            onClick = onExportClick,
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(start = 16.dp),
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                        )
+                        TitleTopBarMenuItem(
+                            iconRes = R.drawable.ic_delete,
+                            text = stringResource(R.string.note_delete_action),
+                            iconTint = MaterialTheme.colorScheme.error,
+                            textColor = MaterialTheme.colorScheme.onSurface,
+                            onClick = onDeleteClick,
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.width(16.dp))
             }
 
@@ -167,17 +194,51 @@ fun TitleTopBar(
     }
 }
 
+@Composable
+private fun TitleTopBarMenuItem(
+    @DrawableRes iconRes: Int,
+    text: String,
+    iconTint: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    textColor: Color = MaterialTheme.colorScheme.onSurface,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(
+                enabled = enabled,
+                onClick = onClick,
+            )
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            modifier = Modifier.size(24.dp),
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = iconTint,
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyLarge,
+            color = textColor,
+        )
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
-private fun TitleTopBarExportPreview() {
+private fun TitleTopBarPreview() {
     NotesTheme {
         TitleTopBar(
             title = "Template and plan",
             onTitleChange = {},
             onBackClick = {},
             onSaveClick = {},
-            hasDelete = true,
-            hasExport = true,
+            hasMoreActions = true,
         )
     }
 }
