@@ -1,32 +1,30 @@
 # Notes
 
-A simple Android app for writing and keeping notes. You can view all your notes in one place, add new ones, open a note to edit or move it to the recycle bin, mark important notes as favourites, see a random quote at the top of the home screen, and switch between dark and light themes from the top menu. All notes and theme settings are saved locally on your phone.
-
-## Group Members
-
-- Kamila Bizhanova
+A simple Android app for writing, organizing, and exporting personal notes. You can view all your notes in a two-column grid, read a random quote at the top of the home screen, mark important notes as favourites, move unwanted notes to the recycle bin before deleting them permanently, switch between dark and light themes, and export any note as a plain `.txt` file to your phone.
 
 ## Main Features
 
 - Show all active notes in a 2-column grid with a top menu (`Theme`, `Recycle bin`, `Favourites`)
 - Create a new note with a title, text, and optional favourite flag
-- Open a note on the detail screen to view, edit, toggle favourite status, or move it to the recycle bin
+- Open a note on the detail screen to view, edit, toggle favourite status, or use the top bar menu (`⋮`)
+- Export any non-empty note as a UTF-8 `.txt` file via Android Storage Access Framework (`CreateDocument`) on `Dispatchers.IO`, with safe filename formatting and dismissible status feedback
 - Favourites screen for quick access to starred notes
-- Recycle bin screen to restore deleted notes or delete them permanently
+- Recycle bin screen to restore deleted notes or delete them permanently (soft and hard delete)
 - Full local CRUD persistence with Room database
-- Random quote card on the home screen loaded from a remote API with local retry support
-- Dark and light themes with a modal bottom sheet and persistent selection in Preferences DataStore
+- Random quote card on the home screen loaded from a remote REST API (`dummyjson.com`) with independent retry support
+- Dark and light themes with a Material 3 modal bottom sheet and persistent selection in Preferences DataStore
 - Shimmer loading, empty state, and error state with retry handling (`LoadState`)
 
-## Tech Stack
+## Technologies Used
 
 - Kotlin
+- Kotlin Coroutines and StateFlow
 - Jetpack Compose (Material 3)
-- ViewModel and StateFlow
-- Jetpack Navigation
+- ViewModel and Type-Safe Jetpack Navigation
 - Koin
 - Room
 - Preferences DataStore
+- Storage Access Framework (`ActivityResultContracts.CreateDocument` and `ContentResolver`)
 - Retrofit and OkHttp
 - Kotlinx Serialization
 
@@ -34,7 +32,16 @@ A simple Android app for writing and keeping notes. You can view all your notes 
 
 The project uses MVVM and Clean Architecture in a single `:app` module. The code is organized into four main packages:
 
-- `domain` - models (`Note`, `Quote`, `AppTheme`, `Result`, `LoadState`) and repository interfaces
-- `data` - local Room database for notes, Preferences DataStore for theme storage, and remote Retrofit API for quotes
-- `di` - Koin setup for database, network, DataStore, repositories, and ViewModels
-- `presentation` - Compose screens (`NoteListScreen`, `NoteCreateScreen`, `NoteDetailScreen`, `RecycleBinScreen`, `FavouritesScreen`), theme bottom sheet (`ThemeChangeBottomSheet`), ViewModels, navigation, theme, and reusable UI components
+- `domain` - pure Kotlin models (`Note`, `Quote`, `AppTheme`, `NoteExportDocument`, `NoteExportState`, `Result`, `LoadState`) and repository interfaces (`NoteRepository`, `NoteExportRepository`, `QuoteRepository`, `ThemeRepository`)
+- `data` - local Room database for notes (`AppDatabase`, `NoteDao`, `NoteEntity`, `NoteMapper`, `NoteRepositoryImpl`), UTF-8 `.txt` export via `ContentResolver` (`NoteExportRepositoryImpl`), Preferences DataStore for theme storage (`ThemeRepositoryImpl`), and remote Retrofit API for quotes (`QuoteApi`, `QuoteDto`, `QuoteMapper`, `QuoteRepositoryImpl`)
+- `di` - Koin setup (`AppModule`) for database, network, DataStore, `ContentResolver`, repositories, `AppNavigator`, and ViewModels
+- `presentation` - Compose screens (`NoteListScreen`, `NoteCreateScreen`, `NoteDetailScreen`, `FavouritesScreen`, `RecycleBinScreen`), theme bottom sheet (`ThemeChangeBottomSheet`), ViewModels, type-safe navigation, Material 3 dark/light theme, and reusable UI components (`TitleTopBar`, `CollectionTopBar`, `NoteItemCard`, `DocumentExportEffect`, `Shimmer`)
+
+## Build & Run
+
+1. Open the project in Android Studio or run `./gradlew assembleDebug` from the project root.
+2. Run `:app` on an Android device or emulator with Android 8.0 (API 26) or higher.
+
+## Group Members
+
+- Kamila Bizhanova
