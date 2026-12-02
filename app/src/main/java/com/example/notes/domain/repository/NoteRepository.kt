@@ -18,4 +18,8 @@ interface NoteRepository {
     suspend fun updateNote(note: Note): Result<Unit>
 
     suspend fun deleteNote(note: Note): Result<Unit>
+
+    suspend fun deleteExpiredNotes(cutoffTimestamp: Long): Result<Unit>
+
+    suspend fun clearDeletedNotes(): Result<Unit>
 }

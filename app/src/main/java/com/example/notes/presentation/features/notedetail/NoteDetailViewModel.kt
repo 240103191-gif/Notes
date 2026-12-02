@@ -144,7 +144,10 @@ class NoteDetailViewModel(
         val note = (_state.value.noteState as? LoadState.Success)?.data ?: return
 
         viewModelScope.launch {
-            val deletedNote = note.copy(isDeleted = true)
+            val deletedNote = note.copy(
+                isDeleted = true,
+                deletedAt = System.currentTimeMillis(),
+            )
             if (noteRepository.updateNote(deletedNote) is Result.Success) navigator.navigateBack()
         }
     }

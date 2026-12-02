@@ -8,4 +8,5 @@ data class Note(
     val formattedDate: String = "",
     val isFavourite: Boolean = false,
     val isDeleted: Boolean = false,
+    val deletedAt: Long? = null,
 )

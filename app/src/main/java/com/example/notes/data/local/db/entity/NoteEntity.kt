@@ -24,4 +24,7 @@ data class NoteEntity(
 
     @ColumnInfo(name = "is_deleted")
     val isDeleted: Boolean = false,
+
+    @ColumnInfo(name = "deleted_at")
+    val deletedAt: Long? = null,
 )

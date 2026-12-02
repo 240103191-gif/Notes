@@ -59,4 +59,18 @@ class NoteRepositoryImpl(
     } catch (e: Exception) {
         Result.Error(e.message)
     }
+
+    override suspend fun deleteExpiredNotes(cutoffTimestamp: Long): Result<Unit> = try {
+        dao.deleteExpiredNotes(cutoffTimestamp)
+        Result.Success(Unit)
+    } catch (e: Exception) {
+        Result.Error(e.message)
+    }
+
+    override suspend fun clearDeletedNotes(): Result<Unit> = try {
+        dao.clearDeletedNotes()
+        Result.Success(Unit)
+    } catch (e: Exception) {
+        Result.Error(e.message)
+    }
 }

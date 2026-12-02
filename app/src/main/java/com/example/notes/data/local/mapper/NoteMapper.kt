@@ -23,6 +23,7 @@ class NoteMapper {
         formattedDate = entity.createdAt.toFormattedDate(),
         isFavourite = entity.isFavourite,
         isDeleted = entity.isDeleted,
+        deletedAt = entity.deletedAt,
     )
 
     fun toEntity(domain: Note): NoteEntity = NoteEntity(
@@ -32,5 +33,6 @@ class NoteMapper {
         createdAt = domain.createdAt,
         isFavourite = domain.isFavourite,
         isDeleted = domain.isDeleted,
+        deletedAt = domain.deletedAt,
     )
 }
