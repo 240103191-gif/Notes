@@ -7,6 +7,7 @@ import com.example.notes.domain.model.Note
 import com.example.notes.domain.model.Result
 import com.example.notes.domain.model.toLoadState
 import com.example.notes.domain.repository.NoteRepository
+import com.example.notes.domain.repository.RecycleBinCleanupRepository
 import com.example.notes.presentation.components.withMinLoadingDelay
 import com.example.notes.presentation.navigation.AppNavigator
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,7 @@ import kotlinx.coroutines.launch
 
 class RecycleBinViewModel(
     private val noteRepository: NoteRepository,
+    private val cleanupRepository: RecycleBinCleanupRepository,
     private val navigator: AppNavigator,
 ) : ViewModel() {
 
@@ -37,6 +39,41 @@ class RecycleBinViewModel(
 
     fun onRetryClick() {
         loadDeletedNotes()
+    }
+
+    fun onMoreMenuClick() {
+        _state.update { it.copy(isMoreMenuExpanded = true) }
+    }
+
+    fun onDismissMoreMenu() {
+        _state.update { it.copy(isMoreMenuExpanded = false) }
+    }
+
+    fun onEmptyRecycleBinClick() {
+        if (!_state.value.canEmptyRecycleBin) {
+            _state.update { it.copy(isMoreMenuExpanded = false) }
+            return
+        }
+
+        viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    isMoreMenuExpanded = false,
+                    notesState = LoadState.Loading,
+                )
+            }
+
+            val cleanupResult = withMinLoadingDelay {
+                cleanupRepository.clearRecycleBin()
+            }
+
+            val notesState = when (cleanupResult) {
+                is Result.Success -> noteRepository.getDeletedNotes().toLoadState(List<Note>::isEmpty)
+                is Result.Error -> LoadState.Error(cleanupResult.message)
+            }
+
+            _state.update { it.copy(notesState = notesState) }
+        }
     }
 
     fun onRestoreClick(note: Note) {
