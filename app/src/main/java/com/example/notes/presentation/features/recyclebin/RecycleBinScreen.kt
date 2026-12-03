@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.notes.R
+import com.example.notes.domain.model.AppTheme
 import com.example.notes.domain.model.LoadState
 import com.example.notes.domain.model.Note
 import com.example.notes.presentation.components.CollectionTopBar
@@ -55,6 +56,9 @@ fun RecycleBinScreen(
     RecycleBinContent(
         state = state,
         onBackClick = viewModel::onBackClick,
+        onMoreMenuClick = viewModel::onMoreMenuClick,
+        onDismissMoreMenu = viewModel::onDismissMoreMenu,
+        onEmptyRecycleBinClick = viewModel::onEmptyRecycleBinClick,
         onRestoreClick = viewModel::onRestoreClick,
         onDeletePermanentlyClick = viewModel::onDeletePermanentlyClick,
         onRetryClick = viewModel::onRetryClick,
@@ -65,6 +69,9 @@ fun RecycleBinScreen(
 private fun RecycleBinContent(
     state: RecycleBinState,
     onBackClick: () -> Unit,
+    onMoreMenuClick: () -> Unit,
+    onDismissMoreMenu: () -> Unit,
+    onEmptyRecycleBinClick: () -> Unit,
     onRestoreClick: (Note) -> Unit,
     onDeletePermanentlyClick: (Note) -> Unit,
     onRetryClick: () -> Unit,
@@ -77,6 +84,13 @@ private fun RecycleBinContent(
                 title = stringResource(R.string.recycle_bin_title),
                 notesState = state.notesState,
                 onBackClick = onBackClick,
+                hasMoreActions = true,
+                isMoreMenuExpanded = state.isMoreMenuExpanded,
+                isMoreActionEnabled = state.canEmptyRecycleBin,
+                moreActionText = stringResource(R.string.empty_recycle_bin_action),
+                onMoreMenuClick = onMoreMenuClick,
+                onDismissMoreMenu = onDismissMoreMenu,
+                onMoreActionClick = onEmptyRecycleBinClick,
             )
         },
     ) { innerPadding ->
@@ -253,6 +267,49 @@ private fun RecycleBinScreenPreview() {
                 notesState = LoadState.Success(sampleDeletedNotes),
             ),
             onBackClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
+            onEmptyRecycleBinClick = {},
+            onRestoreClick = {},
+            onDeletePermanentlyClick = {},
+            onRetryClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RecycleBinMenuDarkScreenPreview() {
+    NotesTheme {
+        RecycleBinContent(
+            state = RecycleBinState(
+                notesState = LoadState.Success(sampleDeletedNotes),
+                isMoreMenuExpanded = true,
+            ),
+            onBackClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
+            onEmptyRecycleBinClick = {},
+            onRestoreClick = {},
+            onDeletePermanentlyClick = {},
+            onRetryClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RecycleBinMenuLightScreenPreview() {
+    NotesTheme(appTheme = AppTheme.LIGHT) {
+        RecycleBinContent(
+            state = RecycleBinState(
+                notesState = LoadState.Success(sampleDeletedNotes),
+                isMoreMenuExpanded = true,
+            ),
+            onBackClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
+            onEmptyRecycleBinClick = {},
             onRestoreClick = {},
             onDeletePermanentlyClick = {},
             onRetryClick = {},
@@ -269,6 +326,9 @@ private fun RecycleBinEmptyScreenPreview() {
                 notesState = LoadState.Empty,
             ),
             onBackClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
+            onEmptyRecycleBinClick = {},
             onRestoreClick = {},
             onDeletePermanentlyClick = {},
             onRetryClick = {},
@@ -285,6 +345,9 @@ private fun RecycleBinShimmerScreenPreview() {
                 notesState = LoadState.Loading,
             ),
             onBackClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
+            onEmptyRecycleBinClick = {},
             onRestoreClick = {},
             onDeletePermanentlyClick = {},
             onRetryClick = {},
@@ -301,6 +364,9 @@ private fun RecycleBinErrorScreenPreview() {
                 notesState = LoadState.Error(),
             ),
             onBackClick = {},
+            onMoreMenuClick = {},
+            onDismissMoreMenu = {},
+            onEmptyRecycleBinClick = {},
             onRestoreClick = {},
             onDeletePermanentlyClick = {},
             onRetryClick = {},
