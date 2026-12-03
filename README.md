@@ -72,9 +72,9 @@ The project uses MVVM and Clean Architecture in a single `:app` module. The code
 | :---: | :---: | :---: |
 | ![Favourites Shimmer](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/favourites-shimmer.png) | ![Favourites Empty](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/favourites-empty.png) | ![Favourites List](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/favourites.png) |
 
-| Recycle Bin Shimmer | Recycle Bin Empty | Recycle Bin List |
-| :---: | :---: | :---: |
-| ![Recycle Bin Shimmer](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/recycle-bin-shimmer.png) | ![Recycle Bin Empty](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/recycle-bin-empty.png) | ![Recycle Bin List](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/recycle-bin.png) |
+| Recycle Bin Shimmer | Recycle Bin Empty | Recycle Bin List | Recycle Bin Menu |
+| :---: | :---: | :---: | :---: |
+| ![Recycle Bin Shimmer](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/recycle-bin-shimmer.png) | ![Recycle Bin Empty](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/recycle-bin-empty.png) | ![Recycle Bin List](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/recycle-bin.png) | ![Recycle Bin Menu](https://raw.githubusercontent.com/240103191-gif/Notes/main/screenshots/recycle-bin-menu.png) |
 
 ## Team Members & Contributions
 
