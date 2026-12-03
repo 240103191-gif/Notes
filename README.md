@@ -1,6 +1,6 @@
 # Notes
 
-A simple Android app for writing, organizing, and exporting personal notes. You can view all your notes in a two-column grid, read a random quote at the top of the home screen, mark important notes as favourites, move unwanted notes to the recycle bin before deleting them permanently, switch between dark and light themes, and export any note as a plain `.txt` file to your phone.
+A simple Android app for writing, organizing, and exporting personal notes. You can view all your notes in a two-column grid, read a random quote at the top of the home screen, mark important notes as favourites, move unwanted notes to the recycle bin with automatic WorkManager cleanup, switch between dark and light themes, and export any note as a plain `.txt` file to your phone.
 
 ## Main Features
 
@@ -9,7 +9,8 @@ A simple Android app for writing, organizing, and exporting personal notes. You 
 - Open a note on the detail screen to view, edit, toggle favourite status, or use the top bar menu (`⋮`)
 - Export any non-empty note as a UTF-8 `.txt` file via Android Storage Access Framework (`CreateDocument`) on `Dispatchers.IO`, with safe filename formatting and dismissible status feedback
 - Favourites screen for quick access to starred notes
-- Recycle bin screen to restore deleted notes or delete them permanently (soft and hard delete)
+- Recycle bin screen to restore deleted notes, delete them permanently, or empty the entire recycle bin from the top bar menu (`⋮`)
+- Background recycle bin cleanup with WorkManager (`RecycleBinCleanupWorker`): schedules a daily periodic `CoroutineWorker` on app startup to remove notes deleted more than 7 days ago, and runs an immediate `OneTimeWorkRequest` when choosing `Empty recycle bin`
 - Full local CRUD persistence with Room database
 - Random quote card on the home screen loaded from a remote REST API (`dummyjson.com`) with independent retry support
 - Dark and light themes with a Material 3 modal bottom sheet and persistent selection in Preferences DataStore
@@ -24,6 +25,7 @@ A simple Android app for writing, organizing, and exporting personal notes. You 
 - Koin
 - Room
 - Preferences DataStore
+- WorkManager (`CoroutineWorker`, `PeriodicWorkRequest`, `OneTimeWorkRequest`)
 - Storage Access Framework (`ActivityResultContracts.CreateDocument` and `ContentResolver`)
 - Retrofit and OkHttp
 - Kotlinx Serialization
@@ -32,9 +34,9 @@ A simple Android app for writing, organizing, and exporting personal notes. You 
 
 The project uses MVVM and Clean Architecture in a single `:app` module. The code is organized into four main packages:
 
-- `domain` - pure Kotlin models (`Note`, `Quote`, `AppTheme`, `NoteExportDocument`, `NoteExportState`, `Result`, `LoadState`) and repository interfaces (`NoteRepository`, `NoteExportRepository`, `QuoteRepository`, `ThemeRepository`)
-- `data` - local Room database for notes (`AppDatabase`, `NoteDao`, `NoteEntity`, `NoteMapper`, `NoteRepositoryImpl`), UTF-8 `.txt` export via `ContentResolver` (`NoteExportRepositoryImpl`), Preferences DataStore for theme storage (`ThemeRepositoryImpl`), and remote Retrofit API for quotes (`QuoteApi`, `QuoteDto`, `QuoteMapper`, `QuoteRepositoryImpl`)
-- `di` - Koin setup (`AppModule`) for database, network, DataStore, `ContentResolver`, repositories, `AppNavigator`, and ViewModels
+- `domain` - pure Kotlin models (`Note`, `Quote`, `AppTheme`, `NoteExportDocument`, `NoteExportState`, `Result`, `LoadState`) and repository interfaces (`NoteRepository`, `NoteExportRepository`, `RecycleBinCleanupRepository`, `QuoteRepository`, `ThemeRepository`)
+- `data` - local Room database for notes (`AppDatabase`, `NoteDao`, `NoteEntity`, `NoteMapper`, `NoteRepositoryImpl`), WorkManager background cleanup (`RecycleBinCleanupWorker`, `RecycleBinCleanupRepositoryImpl`), UTF-8 `.txt` export via `ContentResolver` (`NoteExportRepositoryImpl`), Preferences DataStore for theme storage (`ThemeRepositoryImpl`), and remote Retrofit API for quotes (`QuoteApi`, `QuoteDto`, `QuoteMapper`, `QuoteRepositoryImpl`)
+- `di` - Koin setup (`AppModule`) for database, network, DataStore, `WorkManager`, `ContentResolver`, repositories, `AppNavigator`, and ViewModels
 - `presentation` - Compose screens (`NoteListScreen`, `NoteCreateScreen`, `NoteDetailScreen`, `FavouritesScreen`, `RecycleBinScreen`), theme bottom sheet (`ThemeChangeBottomSheet`), ViewModels, type-safe navigation, Material 3 dark/light theme, and reusable UI components (`TitleTopBar`, `CollectionTopBar`, `NoteItemCard`, `DocumentExportEffect`, `Shimmer`)
 
 ## Build & Run
@@ -79,6 +81,7 @@ The project uses MVVM and Clean Architecture in a single `:app` module. The code
 - **Kamila Bizhanova** - sole developer (100% contribution across all project stages):
   - **UI & Navigation:** Designed the Material 3 dark and light themes, reusable Compose components, shimmer loading skeletons, and all screens (`NoteListScreen`, `NoteCreateScreen`, `NoteDetailScreen`, `FavouritesScreen`, `RecycleBinScreen`, `ThemeChangeBottomSheet`) with type-safe Jetpack Navigation (`AppNavigator` and `AppNavHost`).
   - **Networking & State Management:** Integrated the remote quote REST API using Retrofit, OkHttp, and Kotlinx Serialization, and implemented `StateFlow` ViewModels with unified `LoadState` (`Loading`, `Empty`, `Success`, `Error`) and retry handling.
-  - **Local Database (Room):** Implemented `AppDatabase`, `NoteDao`, `NoteEntity`, and `NoteMapper` supporting full CRUD operations, favourite notes filtering, and soft/hard deletion via the recycle bin.
+  - **Local Database (Room):** Implemented `AppDatabase`, `NoteDao`, `NoteEntity`, and `NoteMapper` supporting full CRUD operations, favourite notes filtering, soft/hard deletion with `deleted_at` timestamps, and recycle bin cleanup queries.
   - **Theme Persistence (DataStore):** Implemented `ThemeRepositoryImpl` backed by Preferences DataStore to save and observe the selected dark or light app theme across launches.
+  - **Background Cleanup (WorkManager):** Implemented `RecycleBinCleanupWorker` (`CoroutineWorker` with Koin injection on `Dispatchers.IO`) and `RecycleBinCleanupRepositoryImpl` to schedule daily 7-day expiration cleanup on startup (`PeriodicWorkRequest`) and execute on-demand clearing (`OneTimeWorkRequest`) from the recycle bin overflow menu.
   - **TXT Note Export & Final Integration:** Implemented safe `.txt` document formatting (`NoteExportDocument`), UTF-8 file writing via Android Storage Access Framework (`CreateDocument` and `ContentResolver` on `Dispatchers.IO`), the detail screen overflow actions menu, and dismissible export status feedback.
