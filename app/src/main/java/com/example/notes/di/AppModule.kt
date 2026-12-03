@@ -163,6 +163,7 @@ val appModule = module {
     viewModel {
         RecycleBinViewModel(
             noteRepository = get(),
+            cleanupRepository = get(),
             navigator = get(),
         )
     }
